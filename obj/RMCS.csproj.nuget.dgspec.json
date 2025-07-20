@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\RMCS.csproj": {}
+    "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\RMCS.csproj": {}
   },
   "projects": {
-    "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\RMCS.csproj": {
+    "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\RMCS.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\RMCS.csproj",
+        "projectUniqueName": "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\RMCS.csproj",
         "projectName": "RMCS",
-        "projectPath": "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\RMCS.csproj",
+        "projectPath": "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\RMCS.csproj",
         "packagesPath": "C:\\Users\\phili\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\obj\\",
+        "outputPath": "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -21,9 +21,7 @@
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
-        "originalTargetFrameworks": [
-          "net8.0"
-        ],
+        "originalTargetFrameworks": ["net8.0"],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
@@ -35,9 +33,7 @@
           }
         },
         "warningProperties": {
-          "warnAsError": [
-            "NU1605"
-          ]
+          "warnAsError": ["NU1605"]
         },
         "restoreAuditProperties": {
           "enableAudit": "true",
@@ -84,7 +80,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.300/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

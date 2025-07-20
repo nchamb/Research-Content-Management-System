@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+//using RCMS.Models.Entities;
 using RMCS.Models.Entities;
 
 namespace RMCS.Controllers
-{ 
+{
     using Microsoft.EntityFrameworkCore;
     using RMCS.Data;
+    using RMCS.Models.Entities;
 
     [ApiController]
     [Route("api/[controller]")]
@@ -12,6 +14,10 @@ namespace RMCS.Controllers
     {
         private readonly RCMSContext _context;
         public ResearchController(RCMSContext context) => _context = context;
+
+        public ResearchController(DbContext @object)
+        {
+        }
 
         // GET api/research
         [HttpGet]

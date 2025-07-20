@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "v0MKQSjS7i0=",
+  "dgSpecHash": "h4q6L4C9bSw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\phili\\source\\repos\\CSC8470\\RCMS\\RMCS\\RMCS.csproj",
+  "projectFilePath": "C:\\Users\\phili\\Documents\\MCTN Program\\2025 Trimester 2\\CSC8470 Server Side\\RCMS\\RCMS\\RCMS.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\phili\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\phili\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",

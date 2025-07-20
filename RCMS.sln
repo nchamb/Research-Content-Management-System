@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36127.28 d17.14
+VisualStudioVersion = 17.14.36127.28
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RMCS", "RMCS.csproj", "{CD97DAD3-D553-4CBF-81A8-6AFA247E7FD5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMS", "RCMS.csproj", "{CD97DAD3-D553-4CBF-81A8-6AFA247E7FD5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMS.Tests", "..\RCMS.Tests\RCMS.Tests.csproj", "{442A37DE-0563-442B-B6B8-461FAB6E741B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{CD97DAD3-D553-4CBF-81A8-6AFA247E7FD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CD97DAD3-D553-4CBF-81A8-6AFA247E7FD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CD97DAD3-D553-4CBF-81A8-6AFA247E7FD5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{442A37DE-0563-442B-B6B8-461FAB6E741B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{442A37DE-0563-442B-B6B8-461FAB6E741B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{442A37DE-0563-442B-B6B8-461FAB6E741B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{442A37DE-0563-442B-B6B8-461FAB6E741B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
