@@ -5,7 +5,7 @@
 namespace RMCS.Migrations
 {
     /// <inheritdoc />
-    public partial class Initialmigration2 : Migration
+    public partial class updateReasearch : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

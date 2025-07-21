@@ -12,8 +12,8 @@ using RMCS.Data;
 namespace RMCS.Migrations
 {
     [DbContext(typeof(RCMSContext))]
-    [Migration("20250709133854_Initial migration")]
-    partial class Initialmigration
+    [Migration("20250721060655_updateAddUser")]
+    partial class updateAddUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,35 @@ namespace RMCS.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("RCMS.Models.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
 
             modelBuilder.Entity("RMCS.Models.Entities.Comment", b =>
                 {
@@ -68,6 +97,10 @@ namespace RMCS.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -157,35 +190,6 @@ namespace RMCS.Migrations
                     b.ToTable("Tags");
                 });
 
-            modelBuilder.Entity("RMCS.Models.Entities.User", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Users");
-                });
-
             modelBuilder.Entity("RMCS.Models.Entities.Comment", b =>
                 {
                     b.HasOne("RMCS.Models.Entities.Research", "Research")
@@ -194,8 +198,8 @@ namespace RMCS.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RMCS.Models.Entities.User", "User")
-                        .WithMany("Comments")
+                    b.HasOne("RCMS.Models.Entities.User", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -218,8 +222,8 @@ namespace RMCS.Migrations
 
             modelBuilder.Entity("RMCS.Models.Entities.Research", b =>
                 {
-                    b.HasOne("RMCS.Models.Entities.User", "UploadedBy")
-                        .WithMany("ResearchSubmissions")
+                    b.HasOne("RCMS.Models.Entities.User", "UploadedBy")
+                        .WithMany()
                         .HasForeignKey("UploadedById")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -256,13 +260,6 @@ namespace RMCS.Migrations
             modelBuilder.Entity("RMCS.Models.Entities.Tag", b =>
                 {
                     b.Navigation("ResearchTags");
-                });
-
-            modelBuilder.Entity("RMCS.Models.Entities.User", b =>
-                {
-                    b.Navigation("Comments");
-
-                    b.Navigation("ResearchSubmissions");
                 });
 #pragma warning restore 612, 618
         }

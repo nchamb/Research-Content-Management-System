@@ -1,4 +1,6 @@
-﻿namespace RMCS.Models.Entities
+﻿using RCMS.Models.Entities;
+
+namespace RMCS.Models.Entities
 {
     public class Comment
     {

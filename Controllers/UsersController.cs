@@ -2,8 +2,8 @@
 {
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.EntityFrameworkCore;
+    using RCMS.Models.Entities;
     using RMCS.Data;
-    using RMCS.Models.Entities;
 
     [ApiController]
     [Route("api/[controller]")]

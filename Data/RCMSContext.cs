@@ -1,6 +1,7 @@
 ﻿namespace RMCS.Data
 {
     using Microsoft.EntityFrameworkCore;
+    using RCMS.Models.Entities;
     using RMCS.Models.Entities;
 
     public class RCMSContext : DbContext
@@ -20,9 +21,9 @@
                 .HasKey(rt => new { rt.ResearchId, rt.TagId });
 
             modelBuilder.Entity<ResearchTag>()
-                .HasOne(rt => rt.Research)
-                .WithMany(r => r.ResearchTags)
-                .HasForeignKey(rt => rt.ResearchId);
+                .HasOne(rt => rt.Research);
+                //.WithMany(r => r.ResearchTags)
+                //.HasForeignKey(rt => rt.ResearchId);
 
             modelBuilder.Entity<ResearchTag>()
                 .HasOne(rt => rt.Tag)

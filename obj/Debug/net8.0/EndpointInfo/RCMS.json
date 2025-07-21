@@ -573,20 +573,6 @@
           },
           "uploadedBy": {
             "$ref": "#/components/schemas/User"
-          },
-          "comments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Comment"
-            },
-            "nullable": true
-          },
-          "researchTags": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ResearchTag"
-            },
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -653,20 +639,6 @@
           },
           "role": {
             "type": "string",
-            "nullable": true
-          },
-          "researchSubmissions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Research"
-            },
-            "nullable": true
-          },
-          "comments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Comment"
-            },
             "nullable": true
           }
         },

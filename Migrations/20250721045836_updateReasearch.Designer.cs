@@ -12,8 +12,8 @@ using RMCS.Data;
 namespace RMCS.Migrations
 {
     [DbContext(typeof(RCMSContext))]
-    [Migration("20250709142532_Initial migration 2")]
-    partial class Initialmigration2
+    [Migration("20250721045836_updateReasearch")]
+    partial class updateReasearch
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

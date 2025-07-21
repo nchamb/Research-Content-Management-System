@@ -256,7 +256,7 @@
     "Parameters": [
       {
         "Name": "user",
-        "Type": "RMCS.Models.Entities.User",
+        "Type": "RCMS.Models.Entities.User",
         "IsRequired": true
       }
     ],
@@ -293,7 +293,7 @@
       },
       {
         "Name": "user",
-        "Type": "RMCS.Models.Entities.User",
+        "Type": "RCMS.Models.Entities.User",
         "IsRequired": true
       }
     ],

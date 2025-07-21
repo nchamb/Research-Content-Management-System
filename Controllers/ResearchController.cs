@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-//using RCMS.Models.Entities;
-using RMCS.Models.Entities;
+using RCMS.Models.Entities;
+//using RMCS.Models.Entities;
 
 namespace RMCS.Controllers
 {
@@ -15,17 +15,13 @@ namespace RMCS.Controllers
         private readonly RCMSContext _context;
         public ResearchController(RCMSContext context) => _context = context;
 
-        public ResearchController(DbContext @object)
-        {
-        }
-
         // GET api/research
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
             var research = await _context.Researches
                 .Include(r => r.UploadedBy)
-                .Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
+                //.Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
                 .ToListAsync();
 
             return Ok(research);
@@ -37,7 +33,7 @@ namespace RMCS.Controllers
         {
             var research = await _context.Researches
                 .Include(r => r.UploadedBy)
-                .Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
+                //.Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
             if (research == null) return NotFound();

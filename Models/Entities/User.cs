@@ -1,4 +1,6 @@
-﻿namespace RMCS.Models.Entities
+﻿using RMCS.Models.Entities;
+
+namespace RCMS.Models.Entities
 {
     public class User
     {
@@ -8,8 +10,8 @@
         public string PasswordHash { get; set; }
         public string Role { get; set; }
 
-        public ICollection<Research> ResearchSubmissions { get; set; }
-        public ICollection<Comment> Comments { get; set; }
+        //public ICollection<Research> ResearchSubmissions { get; set; }
+        //public ICollection<Comment> Comments { get; set; }
     }
 
 }
