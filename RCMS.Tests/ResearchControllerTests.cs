@@ -4,10 +4,6 @@ using RCMS.Models.Entities;
 using RMCS.Controllers;
 using RMCS.Data;
 using RMCS.Models.Entities;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace RMCS.Tests.Controllers
 {

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RCMS.Models.Entities;
 //using RMCS.Models.Entities;
 
 namespace RMCS.Controllers

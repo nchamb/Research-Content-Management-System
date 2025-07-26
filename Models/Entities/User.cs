@@ -1,6 +1,4 @@
-﻿using RMCS.Models.Entities;
-
-namespace RCMS.Models.Entities
+﻿namespace RCMS.Models.Entities
 {
     public class User
     {
