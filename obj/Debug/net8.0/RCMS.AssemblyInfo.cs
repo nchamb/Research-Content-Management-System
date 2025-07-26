@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RCMS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7601ce0a5edf7eaef34e2d594643b392206c9b01")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0f793bcc72f012b63115b46964d9f84f4c48906c")]
 [assembly: System.Reflection.AssemblyProductAttribute("RCMS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RCMS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
