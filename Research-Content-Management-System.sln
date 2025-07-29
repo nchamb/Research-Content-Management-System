@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36109.1 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMWebAPIBackend", "RCMWebAPIBackend\RCMWebAPIBackend.csproj", "{99CB30E7-EEDA-453B-8408-BBBCF0895391}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMBackend", "RCMBackend\RCMS.csproj", "{99CB30E7-EEDA-453B-8408-BBBCF0895391}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMMVCFrontend", "RCMMVCFrontend\RCMMVCFrontend.csproj", "{BC0EBEA9-8DF5-4B88-9243-21FEC85CF901}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RCMBackend.Tests", "RCMBackend.Tests\RCMS.Tests.csproj", "{BC0EBEA9-8DF5-4B88-9243-21FEC85CF901}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
