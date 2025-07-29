@@ -1,0 +1,6 @@
+@RMCS_HostAddress = http://localhost:5042
+
+GET {{RMCS_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
