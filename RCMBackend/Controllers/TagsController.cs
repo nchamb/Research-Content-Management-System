@@ -1,67 +1,127 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RCMS.Data;
+using RCMS.DTOs;
 using RCMS.Models.Entities;
 
-namespace RCMS.Controllers
+namespace RCMBackend.Controllers
 {
-
-    [ApiController]
     [Route("api/[controller]")]
-    public class TagsController(RCMSContext context) : ControllerBase
+    [ApiController]
+    public class TagsController : ControllerBase
     {
-        private readonly RCMSContext _context = context;
+        private readonly RCMSContext _context;
 
-        // GET api/tags
+        public TagsController(RCMSContext context)
+        {
+            _context = context;
+        }
+
+        // GET: api/Tags
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<ActionResult<IEnumerable<TagReadDto>>> GetTags()
         {
-            var tags = await _context.Tags.ToListAsync();
-            return Ok(tags);
+            var tags = await _context.Tags
+                .Include(t => t.ResearchTags)
+                .ToListAsync();
+
+            var result = tags.Select(t => new TagReadDto
+            {
+                Id = t.Id,
+                Name = t.Name,
+                ResearchIds = t.ResearchTags.Select(rt => rt.ResearchId).ToList()
+            });
+
+            return Ok(result);
         }
 
-        // GET api/tags/5
+        // GET: api/Tags/5
         [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
+        public async Task<ActionResult<TagReadDto>> GetTag(int id)
         {
-            var tag = await _context.Tags.FindAsync(id);
-            if (tag == null) return NotFound();
-            return Ok(tag);
+            var tag = await _context.Tags
+                .Include(t => t.ResearchTags)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (tag == null)
+            {
+                return NotFound(new { message = "Tag not found." });
+            }
+
+            var result = new TagReadDto
+            {
+                Id = tag.Id,
+                Name = tag.Name,
+                ResearchIds = tag.ResearchTags.Select(rt => rt.ResearchId).ToList()
+            };
+
+            return Ok(result);
         }
 
-        // POST api/tags
+        // POST: api/Tags
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Tag tag)
+        public async Task<ActionResult<object>> PostTag([FromBody] TagCreateDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new { message = "Tag name cannot be empty." });
+            }
+
+            var tag = new Tag
+            {
+                Name = dto.Name
+            };
+
             _context.Tags.Add(tag);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(Get), new { id = tag.Id }, tag);
+
+            return Ok(new
+            {
+                message = "Tag created successfully.",
+                data = new TagReadDto
+                {
+                    Id = tag.Id,
+                    Name = tag.Name,
+                    ResearchIds = new List<int>()
+                }
+            });
         }
 
-        // PUT api/tags/5
+        // PUT: api/Tags/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Tag tag)
+        public async Task<IActionResult> PutTag(int id, [FromBody] TagUpdateDto dto)
         {
-            if (id != tag.Id) return BadRequest();
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new { message = "Tag name cannot be empty." });
+            }
 
-            _context.Entry(tag).State = EntityState.Modified;
+            var tag = await _context.Tags.FindAsync(id);
+            if (tag == null)
+            {
+                return NotFound(new { message = "Tag not found." });
+            }
+
+            tag.Name = dto.Name;
             await _context.SaveChangesAsync();
 
-            return NoContent();
+            return Ok(new { message = "Tag updated successfully." });
         }
 
-        // DELETE api/tags/5
+        // DELETE: api/Tags/5
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DeleteTag(int id)
         {
             var tag = await _context.Tags.FindAsync(id);
-            if (tag == null) return NotFound();
+            if (tag == null)
+            {
+                return NotFound(new { message = "Tag not found." });
+            }
 
             _context.Tags.Remove(tag);
             await _context.SaveChangesAsync();
 
-            return NoContent();
+            return Ok(new { message = "Tag removed successfully." });
         }
     }
-
 }
