@@ -1,4 +1,6 @@
-﻿namespace RCMS.DTOs
+﻿using RCMS.Models.Entities;
+
+namespace RCMS.DTOs
 {
     public class UserDto
     {
@@ -27,16 +29,40 @@
         public int ResearchId { get; set; }
     }
 
-    public class TagDto
+    public class TagCreateDto
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public class TagUpdateDto
+    {
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public class TagReadDto
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public List<int> ResearchIds { get; set; } = new();
     }
 
     public class ResearchTagDto
     {
         public int ResearchId { get; set; }
         public int TagId { get; set; }
+    }
+
+    public class ResearchTagBulkDto
+    {
+        public int ResearchId { get; set; }
+        public List<int> TagIds { get; set; } = new();
+    }
+
+    public class ResearchTagReadDto
+    {
+        public int ResearchId { get; set; }
+        public string ResearchTitle { get; set; } = string.Empty;
+        public List<int> TagIds { get; set; } = new();
     }
 
     public class FileMetadataDto
