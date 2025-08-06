@@ -1,83 +1,130 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RCMS.Data;
-using RCMS.Models.Entities;
 using RCMS.DTOs;
+using RCMS.Models.Entities;
 
-namespace RCMS.Controllers;
-
-
-[Route("api/[controller]")]
-[ApiController]
-public class ResearchTagsController : ControllerBase
+namespace RCMBackend.Controllers
 {
-    private readonly RCMSContext _context;
-
-    public ResearchTagsController(RCMSContext context)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class ResearchTagsController : ControllerBase
     {
-        _context = context;
-    }
+        private readonly RCMSContext _context;
 
-    // 1. Assign tag to research
-    [HttpPost]
-    public async Task<IActionResult> AssignTag([FromBody] ResearchTagDto dto)
-    {
-        var research = await _context.Researches.FindAsync(dto.ResearchId);
-        var tag = await _context.Tags.FindAsync(dto.TagId);
-        if (research == null || tag == null)
-            return NotFound("Research or Tag not found");
+        public ResearchTagsController(RCMSContext context)
+        {
+            _context = context;
+        }
 
-        _context.ResearchTags.Add(new ResearchTag { ResearchId = dto.ResearchId, TagId = dto.TagId });
-        await _context.SaveChangesAsync();
-        return Ok(new { message = "Tag assigned successfully" });
-    }
+        /// <summary>
+        /// Get all tag IDs for a research entry
+        /// </summary>
+        [HttpGet("{researchId}")]
+        public async Task<ActionResult<ResearchTagReadDto>> GetTagsByResearch(int researchId)
+        {
+            var research = await _context.Researches
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Id == researchId);
 
-    // 2. Get tags by research id
-    [HttpGet("{researchId}")]
-    public async Task<IActionResult> GetTagsByResearch(int researchId)
-    {
-        var research = await _context.Researches.FindAsync(researchId);
-        if (research == null)
-            return NotFound("Research not found");
+            if (research == null)
+                return NotFound($"Research with ID {researchId} not found.");
 
-        var tags = await (from rt in _context.ResearchTags
-                          join t in _context.Tags on rt.TagId equals t.Id
-                          where rt.ResearchId == researchId
-                          select new { t.Id, t.Name }).ToListAsync();
+            var tagIds = await _context.ResearchTags
+                .Where(rt => rt.ResearchId == researchId)
+                .Select(rt => rt.TagId)
+                .ToListAsync();
 
-        return Ok(new { ResearchId = research.Id, ResearchTitle = research.Title, Tags = tags });
-    }
+            var result = new ResearchTagReadDto
+            {
+                ResearchId = researchId,
+                ResearchTitle = research.Title,
+                TagIds = tagIds
+            };
 
-    // 3. Update tag for research (replace with new TagId)
-    [HttpPut]
-    public async Task<IActionResult> UpdateResearchTag([FromBody] ResearchTagDto dto)
-    {
-        var researchTag = await _context.ResearchTags
-            .FirstOrDefaultAsync(rt => rt.ResearchId == dto.ResearchId);
+            return Ok(result);
+        }
 
-        if (researchTag == null)
-            return NotFound("ResearchTag mapping not found");
+        /// <summary>
+        /// Assign a single tag to research
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> AssignTag([FromBody] ResearchTagDto dto)
+        {
+            var researchExists = await _context.Researches.AnyAsync(r => r.Id == dto.ResearchId);
+            var tagExists = await _context.Tags.AnyAsync(t => t.Id == dto.TagId);
 
-        researchTag.TagId = dto.TagId;
-        await _context.SaveChangesAsync();
+            if (!researchExists || !tagExists)
+                return NotFound("Research or Tag not found.");
 
-        return Ok(new { message = "Tag updated successfully" });
-    }
+            bool alreadyExists = await _context.ResearchTags
+                .AnyAsync(rt => rt.ResearchId == dto.ResearchId && rt.TagId == dto.TagId);
 
-    // 4. Delete tag assignment
-    [HttpDelete("{researchId}/{tagId}")]
-    public async Task<IActionResult> DeleteTag(int researchId, int tagId)
-    {
-        var researchTag = await _context.ResearchTags
-            .FirstOrDefaultAsync(rt => rt.ResearchId == researchId && rt.TagId == tagId);
+            if (alreadyExists)
+                return Conflict("This research already has the specified tag assigned.");
 
-        if (researchTag == null)
-            return NotFound("ResearchTag mapping not found");
+            _context.ResearchTags.Add(new ResearchTag
+            {
+                ResearchId = dto.ResearchId,
+                TagId = dto.TagId
+            });
 
-        _context.ResearchTags.Remove(researchTag);
-        await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Tag assigned successfully." });
+        }
 
-        return Ok(new { message = "Tag removed successfully" });
+        /// <summary>
+        /// Bulk update tags for a research entry (replace all tags)
+        /// </summary>
+        [HttpPut("{researchId}")]
+        public async Task<IActionResult> UpdateTags(int researchId, [FromBody] ResearchTagBulkDto dto)
+        {
+            if (researchId != dto.ResearchId)
+                return BadRequest("ResearchId mismatch.");
+
+            var researchExists = await _context.Researches.AnyAsync(r => r.Id == researchId);
+            if (!researchExists)
+                return NotFound("Research not found.");
+
+            var existingTags = await _context.ResearchTags
+                .Where(rt => rt.ResearchId == researchId)
+                .ToListAsync();
+
+            _context.ResearchTags.RemoveRange(existingTags);
+
+            foreach (var tagId in dto.TagIds.Distinct())
+            {
+                var tagExists = await _context.Tags.AnyAsync(t => t.Id == tagId);
+                if (tagExists)
+                {
+                    _context.ResearchTags.Add(new ResearchTag
+                    {
+                        ResearchId = researchId,
+                        TagId = tagId
+                    });
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Tags updated successfully." });
+        }
+
+        /// <summary>
+        /// Delete a specific tag from research
+        /// </summary>
+        [HttpDelete("{researchId}/{tagId}")]
+        public async Task<IActionResult> DeleteTag(int researchId, int tagId)
+        {
+            var mapping = await _context.ResearchTags
+                .FirstOrDefaultAsync(rt => rt.ResearchId == researchId && rt.TagId == tagId);
+
+            if (mapping == null)
+                return NotFound("Tag assignment not found.");
+
+            _context.ResearchTags.Remove(mapping);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Tag removed successfully." });
+        }
     }
 }
-
