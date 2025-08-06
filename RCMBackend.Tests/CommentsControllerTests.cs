@@ -53,12 +53,15 @@ namespace RCMS.Tests
         [Fact]
         public async Task GetAll_ReturnsAllComments()
         {
+            // Arrange
             using var context = GetInMemoryContext();
             await GenerateCommentData(context);
             var controller = new CommentsController(context);
 
+            // Act
             var result = await controller.GetAll();
 
+            // Assert
             var okResult = Assert.IsType<OkObjectResult>(result);
             var comments = Assert.IsAssignableFrom<IEnumerable<Comment>>(okResult.Value);
             Assert.Equal(2, comments.Count());
