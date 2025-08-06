@@ -26,6 +26,13 @@ namespace RCMS.Data
                 .HasOne(rt => rt.Tag)
                 .WithMany(t => t.ResearchTags)
                 .HasForeignKey(rt => rt.TagId);
+
+            modelBuilder.Entity<Research>().ToTable("Research");
+            modelBuilder.Entity<User>().ToTable("Users");
+            modelBuilder.Entity<Comment>().ToTable("Comments");
+            modelBuilder.Entity<Tag>().ToTable("Tags");
+            modelBuilder.Entity<ResearchTag>().ToTable("ResearchTags");
         }
+
     }
 }
