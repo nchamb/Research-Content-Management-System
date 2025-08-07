@@ -23,7 +23,7 @@ namespace RCMS.Controllers
 
             return Ok(comments);
         }
-
+        
         // GET api/comments/5
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
