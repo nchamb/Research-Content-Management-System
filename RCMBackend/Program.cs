@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.DependencyInjection;
 using RCMS.Data;
-using RCMS.Services;
-using System.Text;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 

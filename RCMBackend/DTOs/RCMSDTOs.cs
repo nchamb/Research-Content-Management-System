@@ -15,9 +15,28 @@ namespace RCMS.DTOs
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Abstract { get; set; } = string.Empty;
+        public string Authors { get; set; } = string.Empty;
+        public string PdfFilePath { get; set; } = string.Empty;
+        public DateTime UploadedAt { get; set; }
 
-        public string UploadedAt { get; set; } = string.Empty;
-        public int UserId { get; set; }
+        public int UploadedById { get; set; }
+        public string UploadedByName { get; set; } = string.Empty;
+    }
+
+    public class CreateResearchDto
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Abstract { get; set; } = string.Empty;
+        public string Authors { get; set; } = string.Empty;
+        public int UploadedById { get; set; }
+    }
+
+    public class UpdateResearchDto
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Abstract { get; set; } = string.Empty;
+        public string Authors { get; set; } = string.Empty;
+        public string PdfFilePath { get; set; } = string.Empty;
     }
 
     public class CommentDto
