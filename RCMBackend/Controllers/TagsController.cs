@@ -1,127 +1,70 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using RCMS.Data;
 using RCMS.DTOs;
 using RCMS.Models.Entities;
+// ...
 
-namespace RCMBackend.Controllers
+public class TagsController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class TagsController : ControllerBase
+    private readonly RCMSContext _context;
+    private readonly IMapper _mapper;
+
+    public TagsController(RCMSContext context, IMapper mapper)
     {
-        private readonly RCMSContext _context;
+        _context = context;
+        _mapper = mapper;
+    }
 
-        public TagsController(RCMSContext context)
-        {
-            _context = context;
-        }
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<TagReadDto>>> GetTags()
+    {
+        var tags = await _context.Tags
+            .Include(t => t.ResearchTags)
+            .ToListAsync();
 
-        // GET: api/Tags
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<TagReadDto>>> GetTags()
-        {
-            var tags = await _context.Tags
-                .Include(t => t.ResearchTags)
-                .ToListAsync();
+        var result = _mapper.Map<IEnumerable<TagReadDto>>(tags);
+        return Ok(result);
+    }
 
-            var result = tags.Select(t => new TagReadDto
-            {
-                Id = t.Id,
-                Name = t.Name,
-                ResearchIds = t.ResearchTags.Select(rt => rt.ResearchId).ToList()
-            });
+    [HttpGet("{id}")]
+    public async Task<ActionResult<TagReadDto>> GetTag(int id)
+    {
+        var tag = await _context.Tags
+            .Include(t => t.ResearchTags)
+            .FirstOrDefaultAsync(t => t.Id == id);
 
-            return Ok(result);
-        }
+        if (tag == null) return NotFound(new { message = "Tag not found." });
 
-        // GET: api/Tags/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<TagReadDto>> GetTag(int id)
-        {
-            var tag = await _context.Tags
-                .Include(t => t.ResearchTags)
-                .FirstOrDefaultAsync(t => t.Id == id);
+        return Ok(_mapper.Map<TagReadDto>(tag));
+    }
 
-            if (tag == null)
-            {
-                return NotFound(new { message = "Tag not found." });
-            }
+    [HttpPost]
+    public async Task<ActionResult<object>> PostTag([FromBody] TagCreateDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            return BadRequest(new { message = "Tag name cannot be empty." });
 
-            var result = new TagReadDto
-            {
-                Id = tag.Id,
-                Name = tag.Name,
-                ResearchIds = tag.ResearchTags.Select(rt => rt.ResearchId).ToList()
-            };
+        var tag = _mapper.Map<Tag>(dto);
+        _context.Tags.Add(tag);
+        await _context.SaveChangesAsync();
 
-            return Ok(result);
-        }
+        var read = _mapper.Map<TagReadDto>(tag);
+        return Ok(new { message = "Tag created successfully.", data = read });
+    }
 
-        // POST: api/Tags
-        [HttpPost]
-        public async Task<ActionResult<object>> PostTag([FromBody] TagCreateDto dto)
-        {
-            if (string.IsNullOrWhiteSpace(dto.Name))
-            {
-                return BadRequest(new { message = "Tag name cannot be empty." });
-            }
+    [HttpPut("{id}")]
+    public async Task<IActionResult> PutTag(int id, [FromBody] TagUpdateDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            return BadRequest(new { message = "Tag name cannot be empty." });
 
-            var tag = new Tag
-            {
-                Name = dto.Name
-            };
+        var tag = await _context.Tags.FindAsync(id);
+        if (tag == null) return NotFound(new { message = "Tag not found." });
 
-            _context.Tags.Add(tag);
-            await _context.SaveChangesAsync();
+        _mapper.Map(dto, tag);
+        await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Tag created successfully.",
-                data = new TagReadDto
-                {
-                    Id = tag.Id,
-                    Name = tag.Name,
-                    ResearchIds = new List<int>()
-                }
-            });
-        }
-
-        // PUT: api/Tags/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutTag(int id, [FromBody] TagUpdateDto dto)
-        {
-            if (string.IsNullOrWhiteSpace(dto.Name))
-            {
-                return BadRequest(new { message = "Tag name cannot be empty." });
-            }
-
-            var tag = await _context.Tags.FindAsync(id);
-            if (tag == null)
-            {
-                return NotFound(new { message = "Tag not found." });
-            }
-
-            tag.Name = dto.Name;
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Tag updated successfully." });
-        }
-
-        // DELETE: api/Tags/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTag(int id)
-        {
-            var tag = await _context.Tags.FindAsync(id);
-            if (tag == null)
-            {
-                return NotFound(new { message = "Tag not found." });
-            }
-
-            _context.Tags.Remove(tag);
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Tag removed successfully." });
-        }
+        return Ok(new { message = "Tag updated successfully." });
     }
 }
