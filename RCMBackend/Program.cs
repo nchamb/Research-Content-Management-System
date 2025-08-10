@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RCMS.Data;
+using RCMS.Mappings;
 using System.Reflection;
 using Microsoft.OpenApi.Models;
 using Microsoft.IdentityModel.Tokens;
@@ -74,6 +75,13 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
+
+// AutoMapper for Tag and ResearchTag
+builder.Services.AddAutoMapper(cfg =>
+{
+    cfg.AddProfile<TagProfile>();
+    cfg.AddProfile<ResearchTagProfile>();
+});
 
 // Configure pipeline
 if (app.Environment.IsDevelopment())
