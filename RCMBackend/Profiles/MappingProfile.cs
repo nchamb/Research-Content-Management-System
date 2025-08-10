@@ -2,7 +2,7 @@
 using RCMS.DTOs;
 using RCMS.Models.Entities;
 
-namespace RCMS.Mappings
+namespace RCMS.Profiles
 {
     public class MappingProfile : Profile
     {
