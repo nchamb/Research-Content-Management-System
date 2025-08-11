@@ -77,13 +77,6 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
-// AutoMapper for Tag and ResearchTag
-builder.Services.AddAutoMapper(cfg =>
-{
-    cfg.AddProfile<TagProfile>();
-    cfg.AddProfile<ResearchTagProfile>();
-});
-
 // Configure pipeline
 if (app.Environment.IsDevelopment())
 {
@@ -94,6 +87,10 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Redirect root URL to Swagger
+app.MapGet("/", () => Results.Redirect("/swagger"));
+
 app.MapControllers();
 
 app.Run();

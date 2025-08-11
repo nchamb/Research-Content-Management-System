@@ -11,11 +11,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
+using RCMS.Mappings;
 
 namespace RCMS.Tests
 {
     public class ResearchControllerTests
     {
+        private readonly IMapper _mapper;
+
+        public ResearchControllerTests()
+        {
+            var config = new MapperConfiguration(cfg =>
+            {
+                cfg.AddProfile<MappingProfile>();
+            });
+            _mapper = config.CreateMapper();
+        }
+
         private RCMSContext GetInMemoryContext()
         {
             var options = new DbContextOptionsBuilder<RCMSContext>()
@@ -186,7 +198,7 @@ namespace RCMS.Tests
             Assert.IsType<NoContentResult>(result);
 
             var updated = await context.Researches.FindAsync(1);
-            Assert.Equal("Updated Title", updated.Title);
+            Assert.Equal("Updated Title", updated?.Title);
         }
 
         [Fact]

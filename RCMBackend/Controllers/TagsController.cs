@@ -1,14 +1,16 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using RCMS.Data;
 using RCMS.DTOs;
 using RCMS.Models.Entities;
-using Microsoft.EntityFrameworkCore;
 
-// ...
-
-public class TagsController : ControllerBase
+namespace RCMS.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
+    public class TagsController : ControllerBase
+    {
     private readonly RCMSContext _context;
     private readonly IMapper _mapper;
 
@@ -69,4 +71,17 @@ public class TagsController : ControllerBase
 
         return Ok(new { message = "Tag updated successfully." });
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTag(int id)
+    {
+        var tag = await _context.Tags.FindAsync(id);
+        if (tag == null) return NotFound(new { message = "Tag not found." });
+
+        _context.Tags.Remove(tag);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = "Tag deleted successfully." });
+    }
+}
 }

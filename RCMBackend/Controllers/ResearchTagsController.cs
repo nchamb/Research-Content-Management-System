@@ -6,7 +6,7 @@ using RCMS.DTOs;
 using RCMS.Models.Entities;
 using System.Linq;
 
-namespace RCMBackend.Controllers
+namespace RCMS.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
