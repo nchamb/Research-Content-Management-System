@@ -30,6 +30,12 @@ namespace RCMS.Mappings
                 .ForMember(d => d.ResearchIds, opt => opt.MapFrom(s => s.ResearchTags.Select(rt => rt.ResearchId)));
             CreateMap<TagCreateDto, Tag>();
             CreateMap<TagUpdateDto, Tag>();
+
+            // Rating mappings (from master branch)
+            CreateMap<Rating, RatingDto>()
+                .ForMember(d => d.ResearchTitle, opt => opt.MapFrom(s => s.Research.Title))
+                .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User.FullName));
+            CreateMap<RatingCreateDto, Rating>();
         }
     }
 }

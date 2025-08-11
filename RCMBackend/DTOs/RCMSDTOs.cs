@@ -111,4 +111,22 @@ namespace RCMS.DTOs
         public string FullName { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
     }
+
+    public class RatingDto
+    {
+        public int Id { get; set; }
+        public int Value { get; set; }
+        public DateTime RatedAt { get; set; }
+        public int ResearchId { get; set; }
+        public string ResearchTitle { get; set; } = string.Empty;
+        public int UserId { get; set; }
+        public string UserName { get; set; } = string.Empty;
+    }
+
+    public class RatingCreateDto
+    {
+        public int Value { get; set; }
+        public int ResearchId { get; set; }
+        public int UserId { get; set; }
+    }
 }

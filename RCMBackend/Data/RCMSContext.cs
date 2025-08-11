@@ -12,6 +12,8 @@ namespace RCMS.Data
         public DbSet<ResearchTag> ResearchTags { get; set; }
         public DbSet<FileMetadata> FileMetadatas { get; set; }
 
+        public DbSet<Rating> Ratings { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ResearchTag>()

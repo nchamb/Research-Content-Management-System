@@ -1,12 +1,14 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using RCMS.Controllers;
 using RCMS.Data;
 using RCMS.DTOs;
 using RCMS.Models.Entities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 using RCMS.Mappings;
@@ -34,118 +36,185 @@ namespace RCMS.Tests
             return new RCMSContext(options);
         }
 
-        private static Research CreateDummyResearch()
+        private async Task GenerateResearchData(RCMSContext context)
         {
-            return new Research
+            var researches = new List<Research>
             {
-                Id = 1,
-                Title = "AI in Healthcare",
-                Abstract = "Exploring AI in medical diagnosis.",
-                Authors = "Philip Ogungbenro",
-                PdfFilePath = "/uploads/ai-healthcare.pdf",
-                UploadedAt = DateTime.Now,
-                UploadedById = 1,
-                UploadedBy = new User
+                new Research
                 {
                     Id = 1,
-                    FullName = "Philip Ogungbenro",
-                    Email = "philip@example.com",
-                    PasswordHash = "hashed",
-                    Role = "Author"
+                    Title = "Research 1",
+                    Abstract = "Abstract 1",
+                    Authors = "Author 1",
+                    UploadedAt = DateTime.UtcNow,
+                    UploadedBy = new User { Id = 1, FullName = "User 1" }
+                },
+                new Research
+                {
+                    Id = 2,
+                    Title = "Research 2",
+                    Abstract = "Abstract 2",
+                    Authors = "Author 2",
+                    UploadedAt = DateTime.UtcNow,
+                    UploadedBy = new User { Id = 2, FullName = "User 2" }
                 }
             };
+
+            await context.Researches.AddRangeAsync(researches);
+            await context.SaveChangesAsync();
         }
 
         [Fact]
         public async Task GetAll_ReturnsAllResearches()
         {
-            var context = GetInMemoryContext();
-            context.Researches.Add(CreateDummyResearch());
-            await context.SaveChangesAsync();
+            using var context = GetInMemoryContext();
+            await GenerateResearchData(context);
 
-            var controller = new ResearchController(context, _mapper);
+            var mockMapper = new Mock<IMapper>();
+            mockMapper
+                .Setup(m => m.Map<IEnumerable<ResearchDto>>(It.IsAny<IEnumerable<Research>>()))
+                .Returns((IEnumerable<Research> src) => src.Select(r => new ResearchDto
+                {
+                    Id = r.Id,
+                    Title = r.Title,
+                    Abstract = r.Abstract,
+                    Authors = r.Authors,
+                    UploadedAt = r.UploadedAt,
+                    UploadedById = r.UploadedBy.Id,
+                    UploadedByName = r.UploadedBy.FullName
+                }));
+
+            var controller = new ResearchController(context, mockMapper.Object);
 
             var result = await controller.GetAll();
 
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var items = Assert.IsAssignableFrom<IEnumerable<ResearchDto>>(okResult.Value);
-            Assert.Single(items);
+            var researches = Assert.IsAssignableFrom<IEnumerable<ResearchDto>>(okResult.Value);
+            Assert.Equal(2, researches.Count());
         }
 
         [Fact]
-        public async Task Get_ReturnsResearchById()
+        public async Task GetById_ReturnsResearch_WhenFound()
         {
-            var context = GetInMemoryContext();
-            context.Researches.Add(CreateDummyResearch());
-            await context.SaveChangesAsync();
+            using var context = GetInMemoryContext();
+            await GenerateResearchData(context);
 
-            var controller = new ResearchController(context, _mapper);
+            var mockMapper = new Mock<IMapper>();
+            mockMapper
+                .Setup(m => m.Map<ResearchDto>(It.IsAny<Research>()))
+                .Returns((Research r) => new ResearchDto
+                {
+                    Id = r.Id,
+                    Title = r.Title,
+                    Abstract = r.Abstract,
+                    Authors = r.Authors,
+                    UploadedAt = r.UploadedAt,
+                    UploadedById = r.UploadedBy.Id,
+                    UploadedByName = r.UploadedBy.FullName
+                });
+
+            var controller = new ResearchController(context, mockMapper.Object);
 
             var result = await controller.Get(1);
 
             var okResult = Assert.IsType<OkObjectResult>(result);
-            var research = Assert.IsType<ResearchDto>(okResult.Value);
-            Assert.Equal(1, research.Id);
+            var dto = Assert.IsType<ResearchDto>(okResult.Value);
+            Assert.Equal(1, dto.Id);
         }
 
         [Fact]
-        public async Task Create_AddsResearchAndReturnsCreated()
+        public async Task Create_AddsResearch_AndReturnsCreated()
         {
-            var context = GetInMemoryContext();
-            var controller = new ResearchController(context, _mapper);
+            using var context = GetInMemoryContext();
 
-            var dto = new CreateResearchDto
+            var mockMapper = new Mock<IMapper>();
+            mockMapper
+                .Setup(m => m.Map<Research>(It.IsAny<CreateResearchDto>()))
+                .Returns((CreateResearchDto dto) => new Research
+                {
+                    Title = dto.Title,
+                    Abstract = dto.Abstract,
+                    Authors = dto.Authors,
+                    UploadedBy = new User { Id = dto.UploadedById }
+                });
+            mockMapper
+                .Setup(m => m.Map<ResearchDto>(It.IsAny<Research>()))
+                .Returns((Research r) => new ResearchDto
+                {
+                    Id = r.Id,
+                    Title = r.Title,
+                    Abstract = r.Abstract,
+                    Authors = r.Authors,
+                    UploadedAt = r.UploadedAt
+                });
+
+            var controller = new ResearchController(context, mockMapper.Object);
+
+            var dtoToCreate = new CreateResearchDto
             {
                 Title = "New Research",
-                Abstract = "New abstract",
-                Authors = "John Doe",
+                Abstract = "New Abstract",
+                Authors = "New Author",
                 UploadedById = 1
             };
 
-            var result = await controller.Create(dto);
+            var result = await controller.Create(dtoToCreate);
 
-            var created = Assert.IsType<CreatedAtActionResult>(result);
-            var returnedResearch = Assert.IsType<ResearchDto>(created.Value);
-            Assert.NotEqual(0, returnedResearch.Id);
+            var createdResult = Assert.IsType<CreatedAtActionResult>(result);
+            var researchDto = Assert.IsType<ResearchDto>(createdResult.Value);
+
+            Assert.Equal("New Research", researchDto.Title);
+            Assert.True(researchDto.Id > 0);
         }
 
         [Fact]
-        public async Task Update_UpdatesResearch_ReturnsNoContent()
+        public async Task Update_ModifiesResearch_WhenExists()
         {
-            var context = GetInMemoryContext();
-            context.Researches.Add(CreateDummyResearch());
-            await context.SaveChangesAsync();
+            using var context = GetInMemoryContext();
+            await GenerateResearchData(context);
 
-            var controller = new ResearchController(context, _mapper);
+            var mockMapper = new Mock<IMapper>();
+            mockMapper
+                .Setup(m => m.Map(It.IsAny<CreateResearchDto>(), It.IsAny<Research>()))
+                .Callback((CreateResearchDto dto, Research r) =>
+                {
+                    r.Title = dto.Title;
+                    r.Abstract = dto.Abstract;
+                    r.Authors = dto.Authors;
+                });
 
-            var dto = new CreateResearchDto
+            var controller = new ResearchController(context, mockMapper.Object);
+
+            var dtoUpdate = new CreateResearchDto
             {
                 Title = "Updated Title",
-                Abstract = "Updated abstract",
+                Abstract = "Updated Abstract",
                 Authors = "Updated Author",
                 UploadedById = 1
             };
 
-            var result = await controller.Update(1, dto);
+            var result = await controller.Update(1, dtoUpdate);
 
             Assert.IsType<NoContentResult>(result);
+
             var updated = await context.Researches.FindAsync(1);
             Assert.Equal("Updated Title", updated?.Title);
         }
 
         [Fact]
-        public async Task Delete_RemovesResearch_ReturnsNoContent()
+        public async Task Delete_RemovesResearch_WhenExists()
         {
-            var context = GetInMemoryContext();
-            context.Researches.Add(CreateDummyResearch());
-            await context.SaveChangesAsync();
+            using var context = GetInMemoryContext();
+            await GenerateResearchData(context);
 
-            var controller = new ResearchController(context, _mapper);
+            var mockMapper = new Mock<IMapper>();
+            var controller = new ResearchController(context, mockMapper.Object);
 
             var result = await controller.Delete(1);
 
             Assert.IsType<NoContentResult>(result);
-            Assert.Empty(context.Researches);
+            var deleted = await context.Researches.FindAsync(1);
+            Assert.Null(deleted);
         }
     }
 }
