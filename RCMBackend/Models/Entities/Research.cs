@@ -1,5 +1,4 @@
-﻿using RCMS.Models.Entities;
-
+﻿
 namespace RCMS.Models.Entities
 {
     public class Research
