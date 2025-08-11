@@ -9,7 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Xunit;
-using RCMS.Profiles;
+using RCMS.Mappings;
 
 namespace RCMS.Tests
 {
@@ -21,7 +21,7 @@ namespace RCMS.Tests
         {
             var config = new MapperConfiguration(cfg =>
             {
-                cfg.AddProfile<ResearchProfile>();
+                cfg.AddProfile<MappingProfile>();
             });
             _mapper = config.CreateMapper();
         }
@@ -130,7 +130,7 @@ namespace RCMS.Tests
 
             Assert.IsType<NoContentResult>(result);
             var updated = await context.Researches.FindAsync(1);
-            Assert.Equal("Updated Title", updated.Title);
+            Assert.Equal("Updated Title", updated?.Title);
         }
 
         [Fact]
