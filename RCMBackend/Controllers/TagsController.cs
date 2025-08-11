@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using RCMS.Data;
 using RCMS.DTOs;
 using RCMS.Models.Entities;
+using Microsoft.EntityFrameworkCore;
+
 // ...
 
 public class TagsController : ControllerBase
