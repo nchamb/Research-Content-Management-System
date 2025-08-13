@@ -1,72 +1,82 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RCMS.Data;
+using RCMS.DTOs;
 using RCMS.Models.Entities;
 
 namespace RCMS.Controllers
 {
-
     [ApiController]
     [Route("api/[controller]")]
-    public class ResearchController(RCMSContext context) : ControllerBase
+    public class ResearchController : ControllerBase
     {
-        private readonly RCMSContext _context = context;
+        private readonly RCMSContext _context;
+        private readonly IMapper _mapper;
 
-        // GET api/research
+        public ResearchController(RCMSContext context, IMapper mapper)
+        {
+            _context = context;
+            _mapper = mapper;
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var research = await _context.Researches
+            var researches = await _context.Researches
                 .Include(r => r.UploadedBy)
-                .Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
                 .ToListAsync();
 
-            return Ok(research);
+            var result = _mapper.Map<IEnumerable<ResearchDto>>(researches);
+            return Ok(result);
         }
 
-        // GET api/research/5
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
             var research = await _context.Researches
                 .Include(r => r.UploadedBy)
-                .Include(r => r.ResearchTags).ThenInclude(rt => rt.Tag)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
-            if (research == null) return NotFound();
-            return Ok(research);
+            if (research == null)
+                return NotFound();
+
+            var dto = _mapper.Map<ResearchDto>(research);
+            return Ok(dto);
         }
 
-        // POST api/research
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Research research)
+        public async Task<IActionResult> Create(CreateResearchDto dto)
         {
-            research.UploadedAt = DateTime.Now;
+            var research = _mapper.Map<Research>(dto);
+            research.UploadedAt = DateTime.UtcNow;
 
             _context.Researches.Add(research);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(Get), new { id = research.Id }, research);
+            var result = _mapper.Map<ResearchDto>(research);
+            return CreatedAtAction(nameof(Get), new { id = research.Id }, result);
         }
 
-        // PUT api/research/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Research updatedResearch)
+        public async Task<IActionResult> Update(int id, CreateResearchDto dto)
         {
-            if (id != updatedResearch.Id) return BadRequest();
+            var existing = await _context.Researches.FindAsync(id);
+            if (existing == null)
+                return NotFound();
 
-            _context.Entry(updatedResearch).State = EntityState.Modified;
+            _mapper.Map(dto, existing);
             await _context.SaveChangesAsync();
 
             return NoContent();
         }
 
-        // DELETE api/research/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             var research = await _context.Researches.FindAsync(id);
-            if (research == null) return NotFound();
+            if (research == null)
+                return NotFound();
 
             _context.Researches.Remove(research);
             await _context.SaveChangesAsync();
@@ -74,5 +84,4 @@ namespace RCMS.Controllers
             return NoContent();
         }
     }
-
 }
