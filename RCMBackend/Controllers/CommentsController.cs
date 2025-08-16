@@ -8,45 +8,83 @@ namespace RCMS.Controllers
 
     [ApiController]
     [Route("api/[controller]")]
-    public class CommentsController(RCMSContext context) : ControllerBase
+    public class CommentsController : ControllerBase
     {
-        private readonly RCMSContext _context = context;
+        private readonly RCMSContext _context;
+        private readonly ILogger<CommentsController> _logger;
+
+        public CommentsController(RCMSContext context, ILogger<CommentsController> logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
 
         // GET api/comments
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var comments = await _context.Comments
-                .Include(c => c.User)
-                .Include(c => c.Research)
-                .ToListAsync();
+            try
+            {
+                var comments = await _context.Comments
+                    .Include(c => c.User)
+                    .Include(c => c.Research)
+                    .ToListAsync();
 
-            return Ok(comments);
+                _logger.LogInformation("Retrieved {Count} comments.", comments.Count);
+                return Ok(comments);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while retrieving all comments.");
+                return StatusCode(500, "An error occurred while retrieving comments.");
+            }
         }
-        
+
         // GET api/comments/5
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            var comment = await _context.Comments
-                .Include(c => c.User)
-                .Include(c => c.Research)
-                .FirstOrDefaultAsync(c => c.Id == id);
+            try
+            {
+                var comment = await _context.Comments
+                    .Include(c => c.User)
+                    .Include(c => c.Research)
+                    .FirstOrDefaultAsync(c => c.Id == id);
 
-            if (comment == null) return NotFound();
-            return Ok(comment);
+                if (comment == null)
+                {
+                    _logger.LogWarning("Comment with ID {Id} not found.", id);
+                    return NotFound();
+                }
+
+                _logger.LogInformation("Retrieved comment with ID {Id}.", id);
+                return Ok(comment);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while retrieving comment with ID {Id}.", id);
+                return StatusCode(500, "An error occurred while retrieving the comment.");
+            }
         }
 
         // POST api/comments
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Comment comment)
         {
+            try 
+            {
             comment.CommentedAt = DateTime.Now;
 
             _context.Comments.Add(comment);
             await _context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(Get), new { id = comment.Id }, comment);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while creating a new comment.");
+                return StatusCode(500, "An error occurred while creating the comment.");
+            }
         }
 
         // PUT api/comments/5
@@ -74,5 +112,4 @@ namespace RCMS.Controllers
             return NoContent();
         }
     }
-
 }
