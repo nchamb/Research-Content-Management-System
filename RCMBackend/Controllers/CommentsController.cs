@@ -91,25 +91,51 @@ namespace RCMS.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] Comment comment)
         {
-            if (id != comment.Id) return BadRequest();
+            if (id != comment.Id)
+            {
+                _logger.LogWarning("Update failed: ID mismatch. Route ID = {Id}, Comment ID = {CommentId}", id, comment.Id);
+                return BadRequest();
+            }
 
-            _context.Entry(comment).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Entry(comment).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
 
-            return NoContent();
+                _logger.LogInformation("Updated comment with ID {Id}.", id);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while updating comment with ID {Id}.", id);
+                return StatusCode(500, "An error occurred while updating the comment.");
+            }
         }
 
         // DELETE api/comments/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var comment = await _context.Comments.FindAsync(id);
-            if (comment == null) return NotFound();
+            try
+            {
+                var comment = await _context.Comments.FindAsync(id);
+                if (comment == null)
+                {
+                    _logger.LogWarning("Delete failed: Comment with ID {Id} not found.", id);
+                    return NotFound();
+                }
 
-            _context.Comments.Remove(comment);
-            await _context.SaveChangesAsync();
+                _context.Comments.Remove(comment);
+                await _context.SaveChangesAsync();
 
-            return NoContent();
+                _logger.LogInformation("Deleted comment with ID {Id}.", id);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while deleting comment with ID {Id}.", id);
+                return StatusCode(500, "An error occurred while deleting the comment.");
+            }
         }
     }
 }
