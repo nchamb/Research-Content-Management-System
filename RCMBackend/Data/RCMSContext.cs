@@ -12,6 +12,8 @@ namespace RCMS.Data
         public DbSet<ResearchTag> ResearchTags { get; set; }
         public DbSet<FileMetadata> FileMetadatas { get; set; }
 
+        public DbSet<Rating> Ratings { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ResearchTag>()
@@ -26,6 +28,13 @@ namespace RCMS.Data
                 .HasOne(rt => rt.Tag)
                 .WithMany(t => t.ResearchTags)
                 .HasForeignKey(rt => rt.TagId);
+
+            modelBuilder.Entity<Research>().ToTable("Research");
+            modelBuilder.Entity<User>().ToTable("Users");
+            modelBuilder.Entity<Comment>().ToTable("Comments");
+            modelBuilder.Entity<Tag>().ToTable("Tags");
+            modelBuilder.Entity<ResearchTag>().ToTable("ResearchTags");
         }
+
     }
 }
