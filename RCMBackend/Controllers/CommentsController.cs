@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using RCMS.Data;
 using RCMS.Models.Entities;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace RCMS.Controllers
 {
@@ -19,8 +21,10 @@ namespace RCMS.Controllers
             _logger = logger;
         }
 
-        // GET api/comments
+        // GET api/comments - Admin, Researcher, Public (view)
         [HttpGet]
+        [AllowAnonymous] // Public can view
+        [ResponseCache(Duration = 180)] // Cache for 3 minutes
         public async Task<IActionResult> GetAll()
         {
             try
@@ -39,9 +43,10 @@ namespace RCMS.Controllers
                 return StatusCode(500, "An error occurred while retrieving comments.");
             }
         }
-
-        // GET api/comments/5
+        
+        // GET api/comments/5 - Admin, Researcher, Public (view)
         [HttpGet("{id}")]
+        [AllowAnonymous] // Public can view
         public async Task<IActionResult> Get(int id)
         {
             try
@@ -67,18 +72,30 @@ namespace RCMS.Controllers
             }
         }
 
-        // POST api/comments
+        // POST api/comments - Admin, Researcher, Registered User
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Comment comment)
         {
             try 
             {
-            comment.CommentedAt = DateTime.Now;
+                if (User?.Identity?.IsAuthenticated == true)
+                {
+                    var currentUserRole = User.FindFirst(ClaimTypes.Role)?.Value;
+                    
+                    // If authenticated check role
+                    if (string.IsNullOrEmpty(currentUserRole))
+                    {
+                        return Forbid("Authentication required to create comments");
+                    }
+                }
 
-            _context.Comments.Add(comment);
-            await _context.SaveChangesAsync();
+                comment.CommentedAt = DateTime.Now;
 
-            return CreatedAtAction(nameof(Get), new { id = comment.Id }, comment);
+                _context.Comments.Add(comment);
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Created new comment with ID {Id}.", comment.Id);
+                return CreatedAtAction(nameof(Get), new { id = comment.Id }, comment);
             }
             catch (Exception ex)
             {
@@ -87,7 +104,7 @@ namespace RCMS.Controllers
             }
         }
 
-        // PUT api/comments/5
+        // PUT api/comments/5 - Admin, Comment Owner
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] Comment comment)
         {
@@ -99,7 +116,33 @@ namespace RCMS.Controllers
 
             try
             {
-                _context.Entry(comment).State = EntityState.Modified;
+                var existingComment = await _context.Comments
+                    .Include(c => c.User)
+                    .FirstOrDefaultAsync(c => c.Id == id);
+                    
+                if (existingComment == null) 
+                {
+                    _logger.LogWarning("Update failed: Comment with ID {Id} not found.", id);
+                    return NotFound();
+                }
+
+                if (User?.Identity?.IsAuthenticated == true)
+                {
+                    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    var currentUserRole = User.FindFirst(ClaimTypes.Role)?.Value;
+
+                    // If authenticated and not admin only allow updating own comments
+                    if (!string.IsNullOrEmpty(currentUserRole) && 
+                        currentUserRole != "Admin" && 
+                        existingComment.User?.Id.ToString() != currentUserId)
+                    {
+                        return Forbid("You can only update your own comments");
+                    }
+                }
+
+                // Update the existing comment properties
+                existingComment.Content = comment.Content;
+                existingComment.CommentedAt = comment.CommentedAt;
                 await _context.SaveChangesAsync();
 
                 _logger.LogInformation("Updated comment with ID {Id}.", id);
@@ -112,17 +155,34 @@ namespace RCMS.Controllers
             }
         }
 
-        // DELETE api/comments/5
+        // DELETE api/comments/5 - Admin, Comment Owner
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             try
             {
-                var comment = await _context.Comments.FindAsync(id);
-                if (comment == null)
+                var comment = await _context.Comments
+                    .Include(c => c.User)
+                    .FirstOrDefaultAsync(c => c.Id == id);
+                    
+                if (comment == null) 
                 {
                     _logger.LogWarning("Delete failed: Comment with ID {Id} not found.", id);
                     return NotFound();
+                }
+
+                if (User?.Identity?.IsAuthenticated == true)
+                {
+                    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    var currentUserRole = User.FindFirst(ClaimTypes.Role)?.Value;
+
+                    // If authenticated and not admin only allow deleting own comments
+                    if (!string.IsNullOrEmpty(currentUserRole) && 
+                        currentUserRole != "Admin" && 
+                        comment.User?.Id.ToString() != currentUserId)
+                    {
+                        return Forbid("You can only delete your own comments");
+                    }
                 }
 
                 _context.Comments.Remove(comment);

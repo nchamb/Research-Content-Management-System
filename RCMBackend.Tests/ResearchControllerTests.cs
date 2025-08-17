@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using RCMS.Controllers;
 using RCMS.Data;
@@ -34,6 +36,14 @@ namespace RCMS.Tests
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
                 .Options;
             return new RCMSContext(options);
+        }
+
+        private IMemoryCache GetMemoryCache()
+        {
+            var services = new ServiceCollection();
+            services.AddMemoryCache();
+            var serviceProvider = services.BuildServiceProvider();
+            return serviceProvider.GetRequiredService<IMemoryCache>();
         }
 
         private async Task GenerateResearchData(RCMSContext context)
@@ -84,7 +94,7 @@ namespace RCMS.Tests
                     UploadedByName = r.UploadedBy.FullName
                 }));
 
-            var controller = new ResearchController(context, mockMapper.Object);
+            var controller = new ResearchController(context, mockMapper.Object, GetMemoryCache());
 
             var result = await controller.GetAll();
 
@@ -113,7 +123,7 @@ namespace RCMS.Tests
                     UploadedByName = r.UploadedBy.FullName
                 });
 
-            var controller = new ResearchController(context, mockMapper.Object);
+            var controller = new ResearchController(context, mockMapper.Object, GetMemoryCache());
 
             var result = await controller.Get(1);
 
@@ -148,7 +158,7 @@ namespace RCMS.Tests
                     UploadedAt = r.UploadedAt
                 });
 
-            var controller = new ResearchController(context, mockMapper.Object);
+            var controller = new ResearchController(context, mockMapper.Object, GetMemoryCache());
 
             var dtoToCreate = new CreateResearchDto
             {
@@ -183,7 +193,7 @@ namespace RCMS.Tests
                     r.Authors = dto.Authors;
                 });
 
-            var controller = new ResearchController(context, mockMapper.Object);
+            var controller = new ResearchController(context, mockMapper.Object, GetMemoryCache());
 
             var dtoUpdate = new CreateResearchDto
             {
@@ -208,7 +218,7 @@ namespace RCMS.Tests
             await GenerateResearchData(context);
 
             var mockMapper = new Mock<IMapper>();
-            var controller = new ResearchController(context, mockMapper.Object);
+            var controller = new ResearchController(context, mockMapper.Object, GetMemoryCache());
 
             var result = await controller.Delete(1);
 

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Moq;
 using RCMS.Controllers;
 using RCMS.Data;
@@ -22,6 +23,11 @@ namespace RCMS.Tests
                 .Options;
 
             return new RCMSContext(options);
+        }
+
+        private ILogger<CommentsController> GetMockLogger()
+        {
+            return new Mock<ILogger<CommentsController>>().Object;
         }
 
         private async Task GenerateCommentData(RCMSContext context)
@@ -56,7 +62,7 @@ namespace RCMS.Tests
             // Arrange
             using var context = GetInMemoryContext();
             await GenerateCommentData(context);
-            var controller = new CommentsController(context);
+            var controller = new CommentsController(context, GetMockLogger());
 
             // Act
             var result = await controller.GetAll();
@@ -73,7 +79,7 @@ namespace RCMS.Tests
             // Arrange
             using var context = GetInMemoryContext();
             await GenerateCommentData(context);
-            var controller = new CommentsController(context);
+            var controller = new CommentsController(context, GetMockLogger());
 
             // Act
             var result = await controller.Get(1);
@@ -89,7 +95,7 @@ namespace RCMS.Tests
         {
             // Arrange
             using var context = GetInMemoryContext();
-            var controller = new CommentsController(context);
+            var controller = new CommentsController(context, GetMockLogger());
 
             var comment = new Comment
             {
@@ -135,7 +141,7 @@ namespace RCMS.Tests
 
             context.Entry(existingComment).State = EntityState.Detached; // Need to detach otherwise test throws error for duplicate Id tracking.
 
-            var controller = new CommentsController(context);
+            var controller = new CommentsController(context, GetMockLogger());
 
             // Prepare replacement comment
             var updatedComment = new Comment
@@ -164,7 +170,7 @@ namespace RCMS.Tests
             // Arrange
             using var context = GetInMemoryContext();
             await GenerateCommentData(context);
-            var controller = new CommentsController(context);
+            var controller = new CommentsController(context, GetMockLogger());
 
             // Act
             var result = await controller.Delete(1);
