@@ -16,6 +16,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// Add caching services
+builder.Services.AddMemoryCache();
+builder.Services.AddResponseCaching();
+
 // swagger with JWT Bearer token
 builder.Services.AddSwaggerGen(c =>
 {
@@ -85,6 +89,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseResponseCaching();
 app.UseAuthentication();
 app.UseAuthorization();
 

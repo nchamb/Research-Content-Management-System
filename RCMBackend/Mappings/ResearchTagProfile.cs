@@ -19,7 +19,6 @@ namespace RCMS.Mappings
                 .ForMember(d => d.TagIds, opt => opt.MapFrom(
                     s => s.ResearchTags.Select(rt => rt.TagId)));
 
-            // Bulk DTO is request-only; no direct entity mapping needed
         }
     }
 }
